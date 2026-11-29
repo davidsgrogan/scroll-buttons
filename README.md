@@ -150,7 +150,3 @@ In the event that an author needs to override this default behavior, authors wou
 
 1. Declare `aria-live="off"` on the button.
 2. Declare `aria-live` with any value on the scroll container.
-
-#### Internationalization & writing modes
-
-Logical commands (page-inline-start, page-block-end, etc.) ensure that scrolling directions automatically adapt to the document's writing mode. In a Right-to-Left (RTL) context, page-inline-end will correctly scroll to the left, ensuring that "Next" remains semantically and functionally accurate without requiring manual direction logic from the author.
