@@ -88,8 +88,7 @@ Here is how an author could implement a common horizontal carousel:
 
 This proposal standardizes declarative scrolling by moving state management from custom scripts to the browser engine. To ensure these buttons are accessible by default, the following behaviors are required:
 
-
-#### Implicit naming
+#### Implicit button naming
 
 If the author does not provide an accessible name for a scroll button,the browser should generate a name for the button based on the command action, text direction, writing mode, target container role, and target container name.  
 
@@ -110,10 +109,26 @@ The following table shows how names would be composed when the writing mode is `
 `page-right`|Page Right [CONTAINER_NAME CONTAINER_ROLE]|Same as LTR
 `page-inline-end`|Page Right [CONTAINER_NAME CONTAINER_ROLE]|Page Left [CONTAINER_NAME CONTAINER_ROLE]
 
-Other writing modes (`vertical-rl`, `vertical-lr`,
-`sideways-rl`, and `sideways-lr`) will require similar
-tables that account for their respective inline and
-block directions.
+Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
+
+#### Implicit target container naming
+
+If the author does not specify a name and role for the target container, the browser ssets the following attributes on the target. The following table shows attribute values for when the writing mode is `horizontal-tb`.
+
+Attribute|Conditions|Value
+---|---|---
+role|Author does not declare a role |group
+aria-roledescription|Author does not declare a role |Area
+aria-lable|Author does not declare a name and button commands are any of page-block-*, page-up, page-down and none of page-inline-*, page-left, page-right|Vertical Scroll
+aria-lable|Author does not declare a name and button commands are any of page-inline-*, page-left, page-right and none of page-block-*, page-up, page-down|Horizontal Scroll
+aria-lable|Author does not declare a name and button commands include both one of page-inline-*, page-left, page-right and one of page-block-*, page-up, page-down|Two Dimensional Scroll
+role|Author declares `aria-label=""`|none
+
+Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
+
+Note:
+1. The words "Horizontal" and "Vertical" are included in the name instead of the role description to ensure users of AT that do not support `aria-roledescription` receive equally menaingful information.
+2. `aria-roledescription` is only set if the author does not provide a role.
 
 #### Implicit aria-controls relationship
 
