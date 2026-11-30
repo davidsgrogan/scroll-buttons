@@ -84,17 +84,17 @@ Here is how an author could implement a common horizontal carousel:
 1.  **Implicit targeting:** A mechanism for a command invoker to automatically target its "nearest ancestor scroll container" if the `commandfor` attribute is omitted.
 2.  **More functionality:** More commands (e.g. scroll-to-top) + value-based scrolling.
 
-### Accessibility & keyboard interaction
+### Proposed accessibility & keyboard interaction
 
-This proposal standardizes declarative scrolling by moving state management from custom scripts to the browser engine. To ensure these buttons are accessible by default, the following behaviors are required:
+This proposal standardizes declarative scrolling by moving state management from custom scripts to the browser engine. To ensure these buttons are accessible by default, the following behaviors are required.
 
 #### Implicit button naming
 
-If the author does not provide an accessible name for a scroll button,the browser should generate a name for the button based on the command action, text direction, writing mode, target container role, and target container name.  
+If the author does not provide an accessible name for a scroll button,the browser generates a name for the button based on the command action, text direction, writing mode, target container role, and target container name.  
 
 The CONTAINER_NAME and CONTAINER_ROLE should both be omitted from the button name if either:
-* The target container does not have a role that permits naming, such as a `div` or `p`.
-* The target container does not have a name specified.
+* The target container is an element with an implicit role that prohibits naming, such as a `div` or `p`.
+* The author declared `aria-label=""` on the target container.
 
 The following table shows how names would be composed when the writing mode is `horizontal-tb`.
 
