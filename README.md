@@ -88,12 +88,6 @@ Here is how an author could implement a common horizontal carousel:
 
 This proposal standardizes declarative scrolling by moving state management from custom scripts to the browser engine. To ensure these buttons are accessible by default, the following behaviors are required:
 
-#### Implicit semantic mapping
-
-The commandfor attribute creates a direct relationship between the button and its scroll container, which the browser must expose to Assistive Technology (AT):
-
-* Implicit aria-controls: The browser maps commandfor="ID" to the aria-controls relationship.
-
 
 #### Implicit naming
 
@@ -120,6 +114,12 @@ Other writing modes (`vertical-rl`, `vertical-lr`,
 `sideways-rl`, and `sideways-lr`) will require similar
 tables that account for their respective inline and
 block directions.
+
+#### Implicit aria-controls relationship
+
+The commandfor attribute creates a relationship between the button and its target scroll container. When the target has both an accessible name and role, the browser ensures the relationship is exposed to assistive technology by mapping commandfor="ID" to the aria-controls relationship.
+
+Note that the browser provides a default name and role for the target container. Authors can prevent the mapping of `commandfor` to `aria-controls` by specifying `aria-label=""` on the target.
 
 #### State management and styling
 
