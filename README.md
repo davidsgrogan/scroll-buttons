@@ -81,12 +81,12 @@ Here is how an author could implement a common horizontal carousel:
 
 ### Future considerations (out of scope for this initial proposal)
 
-1.  **Implicit targeting:** A mechanism for a command invoker to automatically target its "nearest ancestor scroll container" if the `commandfor` attribute is omitted.
-2.  **More functionality:** More commands (e.g. scroll-to-top) + value-based scrolling.
+1. **Implicit targeting:** A mechanism for a command invoker to automatically target its "nearest ancestor scroll container" if the `commandfor` attribute is omitted.
+2. **More functionality:** More commands (e.g. scroll-to-top) + value-based scrolling.
 
 ### Proposed accessibility & keyboard interaction
 
-This proposal standardizes declarative scrolling by moving state management from custom scripts to the browser engine. To ensure these buttons are accessible by default, the following behaviors are required.
+This proposal standardizes declarative scrolling by moving state management from custom scripts to the browser engine. To ensure these scroll experiences are accessible by default, the following behaviors are required.
 
 #### Implicit button naming
 
@@ -111,6 +111,8 @@ The following table shows how names would be composed when the writing mode is `
 
 Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
 
+In the event multiple scroll buttons have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the buttons distinct names.
+
 #### Implicit target container naming
 
 If the author does not specify a name and role for the target container, the browser ssets the following attributes on the target. The following table shows attribute values for when the writing mode is `horizontal-tb`.
@@ -129,6 +131,7 @@ Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-
 Note:
 1. The words "Horizontal" and "Vertical" are included in the name instead of the role description to ensure users of AT that do not support `aria-roledescription` receive equally menaingful information.
 2. `aria-roledescription` is only set if the author does not provide a role.
+3. in the event multiple scroll containers have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the containers distinct names.
 
 #### Implicit aria-controls relationship
 
