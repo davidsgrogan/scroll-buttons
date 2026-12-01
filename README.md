@@ -81,27 +81,20 @@ Here is how an author could implement a common horizontal carousel:
 
 ### Future considerations (out of scope for this initial proposal)
 
-1.  **Implicit targeting:** A mechanism for a command invoker to automatically target its "nearest ancestor scroll container" if the `commandfor` attribute is omitted.
-2.  **More functionality:** More commands (e.g. scroll-to-top) + value-based scrolling.
+1. **Implicit targeting:** A mechanism for a command invoker to automatically target its "nearest ancestor scroll container" if the `commandfor` attribute is omitted.
+2. **More functionality:** More commands (e.g. scroll-to-top) + value-based scrolling.
 
-### Accessibility & keyboard interaction
+### Proposed accessibility & keyboard interaction
 
-This proposal standardizes declarative scrolling by moving state management from custom scripts to the browser engine. To ensure these buttons are accessible by default, the following behaviors are required:
+This proposal standardizes declarative scrolling by moving state management from custom scripts to the browser engine. To ensure these scroll experiences are accessible by default, the following behaviors are required.
 
-#### Implicit semantic mapping
+#### Implicit button naming
 
-The commandfor attribute creates a direct relationship between the button and its scroll container, which the browser must expose to Assistive Technology (AT):
-
-* Implicit aria-controls: The browser maps commandfor="ID" to the aria-controls relationship.
-
-
-#### Implicit naming
-
-If the author does not provide an accessible name for a scroll button,the browser should generate a name for the button based on the command action, text direction, writing mode, target container role, and target container name.  
+If the author does not provide an accessible name for a scroll button,the browser generates a name for the button based on the command action, text direction, writing mode, target container role, and target container name.  
 
 The CONTAINER_NAME and CONTAINER_ROLE should both be omitted from the button name if either:
-* The target container does not have a role that permits naming, such as a `div` or `p`.
-* The target container does not have a name specified.
+* The target container is an element with an implicit role that prohibits naming, such as a `div` or `p`.
+* The author declared `aria-label=""` on the target container.
 
 The following table shows how names would be composed when the writing mode is `horizontal-tb`.
 
@@ -116,10 +109,35 @@ The following table shows how names would be composed when the writing mode is `
 `page-right`|Page Right [CONTAINER_NAME CONTAINER_ROLE]|Same as LTR
 `page-inline-end`|Page Right [CONTAINER_NAME CONTAINER_ROLE]|Page Left [CONTAINER_NAME CONTAINER_ROLE]
 
-Other writing modes (`vertical-rl`, `vertical-lr`,
-`sideways-rl`, and `sideways-lr`) will require similar
-tables that account for their respective inline and
-block directions.
+Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
+
+In the event multiple scroll buttons have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the buttons distinct names.
+
+#### Implicit target container naming
+
+If the author does not specify a name and role for the target container, the browser ssets the following attributes on the target. The following table shows attribute values for when the writing mode is `horizontal-tb`.
+
+Attribute|Conditions|Value
+---|---|---
+role|Author does not declare a role |group
+aria-roledescription|Author does not declare a role |Area
+aria-lable|Author does not declare a name and button commands are any of page-block-*, page-up, page-down and none of page-inline-*, page-left, page-right|Vertical Scroll
+aria-lable|Author does not declare a name and button commands are any of page-inline-*, page-left, page-right and none of page-block-*, page-up, page-down|Horizontal Scroll
+aria-lable|Author does not declare a name and button commands include both one of page-inline-*, page-left, page-right and one of page-block-*, page-up, page-down|Two Dimensional Scroll
+role|Author declares `aria-label=""`|none
+
+Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
+
+Note:
+1. The words "Horizontal" and "Vertical" are included in the name instead of the role description to ensure users of AT that do not support `aria-roledescription` receive equally menaingful information.
+2. `aria-roledescription` is only set if the author does not provide a role.
+3. in the event multiple scroll containers have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the containers distinct names.
+
+#### Implicit aria-controls relationship
+
+The commandfor attribute creates a relationship between the button and its target scroll container. When the target has both an accessible name and role, the browser ensures the relationship is exposed to assistive technology by mapping commandfor="ID" to the aria-controls relationship.
+
+Note that the browser provides a default name and role for the target container. Authors can prevent the mapping of `commandfor` to `aria-controls` by specifying `aria-label=""` on the target.
 
 #### State management and styling
 
@@ -150,7 +168,3 @@ In the event that an author needs to override this default behavior, authors wou
 
 1. Declare `aria-live="off"` on the button.
 2. Declare `aria-live` with any value on the scroll container.
-
-#### Internationalization & writing modes
-
-Logical commands (page-inline-start, page-block-end, etc.) ensure that scrolling directions automatically adapt to the document's writing mode. In a Right-to-Left (RTL) context, page-inline-end will correctly scroll to the left, ensuring that "Next" remains semantically and functionally accurate without requiring manual direction logic from the author.
