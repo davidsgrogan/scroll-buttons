@@ -71,7 +71,7 @@ Here is how an author could implement a common horizontal carousel:
 ### Known keyboard experience limitation
 
 This proposal is not designed to address a known accessibility problem with the keyboard interaction model of scroll areas that contain focusable elements.
-The problem is that the <kbd>Tab</kbd> sequence can create unexpected and frustrating backward scrolling when focus moves from the scroller or scroll button to a focusable element that is at the start of the scroll container.
+The problem is that the <kbd>Tab</kbd> sequence can create unexpected and frustrating scrolling when focus moves from the scroller or scroll button to a focusable element that is at the start or end of the scroll container.
 
 Example:
 1. A 'Next Card' button is located just before its scroll target in the focus order.
@@ -80,7 +80,9 @@ Example:
 4. User presses <kbd>Tab</kbd> expecting focus to move to the first focusable element in Card 11.
 5. Focus instead moves to the first focusable element in card 1, forcing the user to press <kbd>Tab</kbd> another 29 times to get back to the expected location.
 
-A remedy for use cases that present this type of UX challenge is to use a different component design.
+The inverse experience is also possible when using <kbd>Shift</kbd>+<kbd>Tab</kbd> to move backward into the scroll area.
+
+One remedy for use cases that present this type of UX challenge is to use a different component design.
 For example, in this [APG example of an image Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/examples/carousel-2-tablist/#ex_label),
 content that would be outside the viewport is removed from the layout tree with `display:none`, removing it from the <kbd>Tab</kbd> sequence and accessibility tree.
 
