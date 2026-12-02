@@ -110,11 +110,8 @@ This proposal standardizes declarative scrolling by moving state management from
 
 If the author does not provide an accessible name for a scroll button,the browser generates a name for the button based on the command action, text direction, writing mode, target container role, and target container name.  
 
-The CONTAINER_NAME and CONTAINER_ROLE should both be omitted from the button name if either:
-* The target container is an element with an implicit role that prohibits naming, such as a `div` or `p`.
-* The author declared `aria-label=""` on the target container.
-
 The following table shows how names would be composed when the writing mode is `horizontal-tb`.
+Note that the CONTAINER_NAME and CONTAINER_ROLE would both be omitted from the button name if the accessible name of the target is null or empty.
 
    Command|LTR accName|RTL accName
    ---|---|---
