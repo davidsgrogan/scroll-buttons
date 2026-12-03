@@ -110,11 +110,8 @@ This proposal standardizes declarative scrolling by moving state management from
 
 If the author does not provide an accessible name for a scroll button,the browser generates a name for the button based on the command action, text direction, writing mode, target container role, and target container name.  
 
-The CONTAINER_NAME and CONTAINER_ROLE should both be omitted from the button name if either:
-* The target container is an element with an implicit role that prohibits naming, such as a `div` or `p`.
-* The author declared `aria-label=""` on the target container.
-
 The following table shows how names would be composed when the writing mode is `horizontal-tb`.
+Note that the CONTAINER_NAME and CONTAINER_ROLE would both be omitted from the button name if the accessible name of the target is null or empty.
 
    Command|LTR accName|RTL accName
    ---|---|---
@@ -131,31 +128,35 @@ Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-
 
 In the event multiple scroll buttons have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the buttons distinct names.
 
-#### Implicit target container naming
+<a name="target-semantics"></a>
+#### Implicit target container semantics
 
-If the author does not specify a name and role for the target container, the browser ssets the following attributes on the target. The following table shows attribute values for when the writing mode is `horizontal-tb`.
+The following table specifies conditions where the browser applies semantics to target.
+Note that this table shows only the values that would be used when the writing mode is `horizontal-tb`.
 
-Attribute|Conditions|Value
+Attribute|Conditions|Browser-Applied Value
 ---|---|---
-role|Author does not declare a role |group
-aria-roledescription|Author does not declare a role |Area
-aria-lable|Author does not declare a name and button commands are any of page-block-*, page-up, page-down and none of page-inline-*, page-left, page-right|Vertical Scroll
-aria-lable|Author does not declare a name and button commands are any of page-inline-*, page-left, page-right and none of page-block-*, page-up, page-down|Horizontal Scroll
-aria-lable|Author does not declare a name and button commands include both one of page-inline-*, page-left, page-right and one of page-block-*, page-up, page-down|Two Dimensional Scroll
-role|Author declares `aria-label=""`|none
+role|Implicit role of target is `generic`|group
+aria-roledescription|Implicit role of target is `generic`|Area
+role|Author declares `aria-label=""` on target|none
+aria-lable|role of target allows naming and author does not declare accessible name for target and button commands are any of page-block-*, page-up, page-down and none of page-inline-*, page-left, page-right|Vertical Scroll
+aria-lable|role of target allows naming and author does not declare accessible name for target and button commands are any of page-inline-*, page-left, page-right and none of page-block-*, page-up, page-down|Horizontal Scroll
+aria-lable|role of target allows naming and author does not declare accessible name for target button commands include both one of page-inline-*, page-left, page-right and one of page-block-*, page-up, page-down|Two Dimensional Scroll
 
 Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
 
-Note:
+**Note:**
 1. The words "Horizontal" and "Vertical" are included in the name instead of the role description to ensure users of AT that do not support `aria-roledescription` receive equally menaingful information.
-2. `aria-roledescription` is only set if the author does not provide a role.
-3. in the event multiple scroll containers have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the containers distinct names.
+2. in the event multiple scroll containers have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the containers distinct names.
 
 #### Implicit aria-controls relationship
 
-The commandfor attribute creates a relationship between the button and its target scroll container. When the target has both an accessible name and role, the browser ensures the relationship is exposed to assistive technology by mapping commandfor="ID" to the aria-controls relationship.
+The commandfor attribute creates a relationship between the button and its target scroll container. When the target has an accessible name, the browser ensures the relationship is exposed to assistive technology by mapping commandfor="ID" to the aria-controls relationship.
 
-Note that the browser provides a default name and role for the target container. Authors can prevent the mapping of `commandfor` to `aria-controls` by specifying `aria-label=""` on the target.
+**Note:**
+1. If the target element has a role that prohibits naming, e.g., `<p>`, the browser will not auto-map the `aria-controls` relationship.
+2. Authors can prevent the browser from mapping `commandfor` to `aria-controls` by specifying `aria-label=""` on the target.
+3. If the author does not explicitly name the target, and if the target element is allowed to have an accessible name, the browser will auto-generate name it as described in [implicit semantics for the target container](#target-semantics).
 
 #### State management and styling
 
