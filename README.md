@@ -198,13 +198,13 @@ A button that is functioning correctly but appears to be broken creates serious 
 The proposal for achieving this is to provide an informative announcement via the ariaNotify API when a scroll button is activated. The objective of the announcement is to help non-visual users understand what has changed, and very importantly, what has not changed. 
 
 The format of the announcement string is:
->Visible [horizontal|vertical] scroll [of CONTAINER_NAME CONTAINER_ROLE] changed to x%. The screen reader view did not change.
+>Visible [horizontal|vertical] scroll [of CONTAINER_NAME] changed to x%. The screen reader view did not change.
 
-If the target container does not have a name and role, those parts of the announcement would be omitted.
+If the target container does not have a name, the name token would be omitted from the announcement string.
 
 For example, a page-block-end command for a target with an accessible name "Document Preview" that changed the vertical scroll position to 25% would generate the following announcement:
 
->Visible vertical scroll of Document Preview region changed to 25%. The screen reader view did not change.
+>Visible vertical scroll of Document Preview changed to 25%. The screen reader view did not change.
 
 In the event that an author needs to override this default behavior, authors would have two ways of telling browsers not to make the automatic announcements:
 
