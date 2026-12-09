@@ -106,56 +106,80 @@ content that would be outside the viewport is removed from the layout tree with 
 
 This proposal standardizes declarative scrolling by moving state management from custom scripts to the browser engine. To ensure these scroll experiences are accessible by default, the following behaviors are required.
 
+#### Implicit aria-controls relationship
+
+The commandfor attribute creates a relationship between the button and its target scroll container. When the target has an accessible name, the browser exposes the relationship to assistive technology by mapping commandfor="ID" to the aria-controls relationship.
+
+**Note:**
+1. Authors can prevent the browser from mapping `commandfor` to `aria-controls` by specifying `aria-label=""` on the target.
+2. If the target element has a role that prohibits naming, e.g., `paragraph`, the browser will not auto-map the `aria-controls` relationship.
+3. If the author does not explicitly name the target or specify `aria-label=""`, the browser generates a name for the target as described in [implicit semantics for the target container](#target-semantics).
+
+<a name="target-semantics"></a>
+#### Implicit target container semantics
+
+If the author does not provide an accessible name for the target element, the browser generates an accessible name for the target and may also give it a role of `group` based on the type of the target element, the writing mode, and the `command` actions of all scroll buttons referencing the target. For example:
+
+```html
+<div id="my-carousel">
+  ...
+</div>
+<button command="page-inline-start" commandfor="my-carousel">Previous</button>
+<button command="page-inline-end" commandfor="my-carousel">Next</button>
+```
+
+Assuming `horizontal-tb` writing mode, the "my-carousel" `<div>` would have:
+* `aria-label="Horizontal Scroll Area"`
+* `role="group"`
+
+The following table specifies conditions where the browser applies semantics to the target container. Note that this table shows only the values that would be used when the writing mode is `horizontal-tb`.
+
+Attribute|Conditions|Browser-Applied Value
+---|---|---
+role|Implicit role of target is `generic`|group
+aria-lable|role of target allows naming and author does not declare accessible name for target and button commands are any of page-block-*, page-up, page-down and none of page-inline-*, page-left, page-right|Vertical Scroll Area
+aria-lable|role of target allows naming and author does not declare accessible name for target and button commands are any of page-inline-*, page-left, page-right and none of page-block-*, page-up, page-down|Horizontal Scroll Area
+aria-lable|role of target allows naming and author does not declare accessible name for target button commands include both one of page-inline-*, page-left, page-right and one of page-block-*, page-up, page-down|Two Dimensional Scroll Area
+
+Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
+
+**Note:** in the event multiple scroll containers have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the containers distinct names.
+
 #### Implicit button naming
 
-If the author does not provide an accessible name for a scroll button,the browser generates a name for the button based on the command action, text direction, writing mode, target container role, and target container name.  
+If the author does not provide an accessible name for a scroll button,the browser generates a name for the button based on the command action, text direction, writing mode, and target container name. For eexample:
 
-The CONTAINER_NAME and CONTAINER_ROLE should both be omitted from the button name if either:
-* The target container is an element with an implicit role that prohibits naming, such as a `div` or `p`.
-* The author declared `aria-label=""` on the target container.
+```html
+<div id="my-carousel">
+  ...
+</div>
+<button command="page-inline-start" commandfor="my-carousel"><svg>...</svg></button>
+<button command="page-inline-end" commandfor="my-carousel"><svg>...</svg></button>
+```
 
-The following table shows how names would be composed when the writing mode is `horizontal-tb`.
+Assuming writing mode is `horizontal-tb` and text direction is `ltr`, and applying the name and role calculation for the target as described in [implicit semantics for the target container](#target-semantics), the browser would apply the following semantics:
+1. On the "my-carousel" `<div>`:
+    * `aria-label="Horizontal Scroll Area"`
+    * `role="group"`
+2. On the `<button>` with action `page-inline-start`: `aria-label="Page Left Horzontal Scroll Area"`
+3. On the `<button>` with action `page-inline-end`: `aria-label="Page Right Horzontal Scroll Area"`
+
+The following table shows how names would be composed when the writing mode is `horizontal-tb`. Note that the CONTAINER_NAME would be omitted from the button name if the accessible name of the target is null or empty.
 
    Command|LTR accName|RTL accName
    ---|---|---
-`page-up`|Page Up [CONTAINER_NAME CONTAINER_ROLE]|Same as LTR
-`page-block-start`|Page Up [CONTAINER_NAME CONTAINER_ROLE]|Same as LTR
-`page-down`|Page Down [CONTAINER_NAME CONTAINER_ROLE]|Same as LTR
-`page-block-end`|Page Down [CONTAINER_NAME CONTAINER_ROLE]|Same as LTR
-`page-left`|Page Left [CONTAINER_NAME CONTAINER_ROLE]|Same as LTR
-`page-inline-start`|Page Left [CONTAINER_NAME CONTAINER_ROLE]|Page Right [CONTAINER_NAME CONTAINER_ROLE]
-`page-right`|Page Right [CONTAINER_NAME CONTAINER_ROLE]|Same as LTR
-`page-inline-end`|Page Right [CONTAINER_NAME CONTAINER_ROLE]|Page Left [CONTAINER_NAME CONTAINER_ROLE]
+`page-up`|Page Up [CONTAINER_NAME]|Same as LTR
+`page-block-start`|Page Up [CONTAINER_NAME]|Same as LTR
+`page-down`|Page Down [CONTAINER_NAME]|Same as LTR
+`page-block-end`|Page Down [CONTAINER_NAME]|Same as LTR
+`page-left`|Page Left [CONTAINER_NAME]|Same as LTR
+`page-inline-start`|Page Left [CONTAINER_NAME]|Page Right [CONTAINER_NAME]
+`page-right`|Page Right [CONTAINER_NAME]|Same as LTR
+`page-inline-end`|Page Right [CONTAINER_NAME]|Page Left [CONTAINER_NAME]
 
 Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
 
 In the event multiple scroll buttons have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the buttons distinct names.
-
-#### Implicit target container naming
-
-If the author does not specify a name and role for the target container, the browser ssets the following attributes on the target. The following table shows attribute values for when the writing mode is `horizontal-tb`.
-
-Attribute|Conditions|Value
----|---|---
-role|Author does not declare a role |group
-aria-roledescription|Author does not declare a role |Area
-aria-lable|Author does not declare a name and button commands are any of page-block-*, page-up, page-down and none of page-inline-*, page-left, page-right|Vertical Scroll
-aria-lable|Author does not declare a name and button commands are any of page-inline-*, page-left, page-right and none of page-block-*, page-up, page-down|Horizontal Scroll
-aria-lable|Author does not declare a name and button commands include both one of page-inline-*, page-left, page-right and one of page-block-*, page-up, page-down|Two Dimensional Scroll
-role|Author declares `aria-label=""`|none
-
-Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
-
-Note:
-1. The words "Horizontal" and "Vertical" are included in the name instead of the role description to ensure users of AT that do not support `aria-roledescription` receive equally menaingful information.
-2. `aria-roledescription` is only set if the author does not provide a role.
-3. in the event multiple scroll containers have the same generated name, it is assumed authors are responsible for determining whether generated names need to be overridden to give the containers distinct names.
-
-#### Implicit aria-controls relationship
-
-The commandfor attribute creates a relationship between the button and its target scroll container. When the target has both an accessible name and role, the browser ensures the relationship is exposed to assistive technology by mapping commandfor="ID" to the aria-controls relationship.
-
-Note that the browser provides a default name and role for the target container. Authors can prevent the mapping of `commandfor` to `aria-controls` by specifying `aria-label=""` on the target.
 
 #### State management and styling
 
@@ -174,13 +198,13 @@ A button that is functioning correctly but appears to be broken creates serious 
 The proposal for achieving this is to provide an informative announcement via the ariaNotify API when a scroll button is activated. The objective of the announcement is to help non-visual users understand what has changed, and very importantly, what has not changed. 
 
 The format of the announcement string is:
->Visible [horizontal|vertical] scroll [of CONTAINER_NAME CONTAINER_ROLE] changed to x%. The screen reader view did not change.
+>Visible [horizontal|vertical] scroll [of CONTAINER_NAME] changed to x%. The screen reader view did not change.
 
-If the target container does not have a name and role, those parts of the announcement would be omitted.
+If the target container does not have a name, the name token would be omitted from the announcement string.
 
 For example, a page-block-end command for a target with an accessible name "Document Preview" that changed the vertical scroll position to 25% would generate the following announcement:
 
->Visible vertical scroll of Document Preview region changed to 25%. The screen reader view did not change.
+>Visible vertical scroll of Document Preview changed to 25%. The screen reader view did not change.
 
 In the event that an author needs to override this default behavior, authors would have two ways of telling browsers not to make the automatic announcements:
 
