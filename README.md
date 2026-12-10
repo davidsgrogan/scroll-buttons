@@ -4,14 +4,14 @@
 
 ### Summary
 
-This proposal introduces a set of new `command` values for the `HTMLButtonElement` to declaratively control the scroll position of a target element. This allows authors to create custom scrolling UI (e.g., for carousels or galleries) without requiring JavaScript, improving accessibility and simplifying implementation.
+This proposal introduces a set of new `command` values for the `HTMLButtonElement` to declaratively control the scroll position of a target element. This allows authors to create custom scrolling UI without requiring JavaScript, improving accessibility and simplifying implementation.
 
 ### Problem & use cases
 
 Authors frequently build custom components that contain a scrollable region, such as:
 
-* A horizontal carousel of products or images.
 * A vertically scrolling list of items within a modal.
+* A horizontal scrolling list of products or images.
 * A 2D scrolling area for a map or canvas.
 
 These components almost always require custom "Next," "Previous," "Up," or "Down" buttons. Currently, authors must write JavaScript to wire these buttons up. This proposal moves this common, repetitive behavior into the platform, making it declarative, robust, and accessible by default.
@@ -35,30 +35,30 @@ The proposal is to add eight new enumerated values to the `command` attribute on
 
 #### Example usage
 
-Here is how an author could implement a common horizontal carousel:
+Here is how an author could implement a common horizontal scroller:
 
 ```html
 <style>
-  #my-carousel {
+  #my-scroller {
     display: flex;
     overflow-x: auto;
     width: 300px;
     scroll-snap-type: x mandatory;
   }
-  #my-carousel > div {
+  #my-scroller > div {
     min-width: 300px;
     scroll-snap-align: center;
   }
 </style>
 
-<div id="my-carousel">
+<div id="my-scroller">
   <div>Item 1</div>
   <div>Item 2</div>
   <div>Item 3</div>
 </div>
 
-<button command="page-inline-start" commandfor="my-carousel">previous</button>
-<button command="page-inline-end" commandfor="my-carousel">next</button>
+<button command="page-inline-start" commandfor="my-scroller">previous</button>
+<button command="page-inline-end" commandfor="my-scroller">next</button>
 ```
 
 ### Proposed behavior
@@ -121,14 +121,14 @@ The commandfor attribute creates a relationship between the button and its targe
 If the author does not provide an accessible name for the target element, the browser generates an accessible name for the target and may also give it a role of `group` based on the type of the target element, the writing mode, and the `command` actions of all scroll buttons referencing the target. For example:
 
 ```html
-<div id="my-carousel">
+<div id="my-scroller">
   ...
 </div>
-<button command="page-inline-start" commandfor="my-carousel">Previous</button>
-<button command="page-inline-end" commandfor="my-carousel">Next</button>
+<button command="page-inline-start" commandfor="my-scroller">Previous</button>
+<button command="page-inline-end" commandfor="my-scroller">Next</button>
 ```
 
-Assuming `horizontal-tb` writing mode, the "my-carousel" `<div>` would have:
+Assuming `horizontal-tb` writing mode, the "my-scroller" `<div>` would have:
 * `aria-label="Horizontal Scroll Area"`
 * `role="group"`
 
@@ -150,15 +150,15 @@ Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-
 If the author does not provide an accessible name for a scroll button,the browser generates a name for the button based on the command action, text direction, writing mode, and target container name. For eexample:
 
 ```html
-<div id="my-carousel">
+<div id="my-scroller">
   ...
 </div>
-<button command="page-inline-start" commandfor="my-carousel"><svg>...</svg></button>
-<button command="page-inline-end" commandfor="my-carousel"><svg>...</svg></button>
+<button command="page-inline-start" commandfor="my-scroller"><svg>...</svg></button>
+<button command="page-inline-end" commandfor="my-scroller"><svg>...</svg></button>
 ```
 
 Assuming writing mode is `horizontal-tb` and text direction is `ltr`, and applying the name and role calculation for the target as described in [implicit semantics for the target container](#target-semantics), the browser would apply the following semantics:
-1. On the "my-carousel" `<div>`:
+1. On the "my-scroller" `<div>`:
     * `aria-label="Horizontal Scroll Area"`
     * `role="group"`
 2. On the `<button>` with action `page-inline-start`: `aria-label="Page Left Horzontal Scroll Area"`
