@@ -137,9 +137,9 @@ The following table specifies conditions where the browser applies semantics to 
 Attribute|Conditions|Browser-Applied Value
 ---|---|---
 role|Implicit role of target is `generic`|group
-aria-lable|role of target allows naming and author does not declare accessible name for target and button commands are any of page-block-*, page-up, page-down and none of page-inline-*, page-left, page-right|Vertical Scroll Area
-aria-lable|role of target allows naming and author does not declare accessible name for target and button commands are any of page-inline-*, page-left, page-right and none of page-block-*, page-up, page-down|Horizontal Scroll Area
-aria-lable|role of target allows naming and author does not declare accessible name for target button commands include both one of page-inline-*, page-left, page-right and one of page-block-*, page-up, page-down|Two Dimensional Scroll Area
+aria-label|role of target allows naming and author does not declare accessible name for target and button commands are any of page-block-*, page-up, page-down and none of page-inline-*, page-left, page-right|Vertical Scroll Area
+aria-label|role of target allows naming and author does not declare accessible name for target and button commands are any of page-inline-*, page-left, page-right and none of page-block-*, page-up, page-down|Horizontal Scroll Area
+aria-label|role of target allows naming and author does not declare accessible name for target and button commands include both one of page-inline-*, page-left, page-right and one of page-block-*, page-up, page-down|Two Dimensional Scroll Area
 
 Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-lr`) will require similar tables that account for their respective inline and block directions.
 
@@ -147,7 +147,7 @@ Other writing modes (`vertical-rl`, `vertical-lr`, `sideways-rl`, and `sideways-
 
 #### Implicit button naming
 
-If the author does not provide an accessible name for a scroll button,the browser generates a name for the button based on the command action, text direction, writing mode, and target container name. For eexample:
+If the author does not provide an accessible name for a scroll button, the browser generates a name for the button based on the command action, text direction, writing mode, and target container name. For example:
 
 ```html
 <div id="my-scroller">
@@ -161,8 +161,8 @@ Assuming writing mode is `horizontal-tb` and text direction is `ltr`, and applyi
 1. On the "my-scroller" `<div>`:
     * `aria-label="Horizontal Scroll Area"`
     * `role="group"`
-2. On the `<button>` with action `page-inline-start`: `aria-label="Page Left Horzontal Scroll Area"`
-3. On the `<button>` with action `page-inline-end`: `aria-label="Page Right Horzontal Scroll Area"`
+2. On the `<button>` with action `page-inline-start`: `aria-label="Page Left Horizontal Scroll Area"`
+3. On the `<button>` with action `page-inline-end`: `aria-label="Page Right Horizontal Scroll Area"`
 
 The following table shows how names would be composed when the writing mode is `horizontal-tb`. Note that the CONTAINER_NAME would be omitted from the button name if the accessible name of the target is null or empty.
 
