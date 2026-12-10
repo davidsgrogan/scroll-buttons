@@ -185,9 +185,31 @@ In the event multiple scroll buttons have the same generated name, it is assumed
 
 One of the primary benefits of this declarative approach is automatic state synchronization.
 
-* Boundary detection: The browser should automatically manage the aria-disabled state. When a scroller cannot be moved further in the associated direction, the corresponding button is marked aria-disabled="true".
-* Focus preservation: The use of aria-disabled is required over the HTML disabled attribute to ensure the button remains in the Tab order. If the button were strictly disabled via the HTML attribute, a keyboard user would lose their focus point upon reaching the end of the scrollable region, causing the focus to reset to the top of the document.
-* Styling via attribute selectors: Authors can style these states using attribute selectors (e.g., button[aria-disabled="true"]) to provide visual parity with the :disabled pseudo-class while maintaining accessibility.
+* Boundary detection: When a scroller cannot be moved further in the associated direction, the corresponding button stays focusable, but activating it does nothing, and the browser exposes it to assistive technology as disabled (the same as `aria-disabled="true"`). The browser does not add an `aria-disabled` attribute to the DOM.
+* Why not HTML's disabled state: The browser can't give the button the same behavior as the HTML `disabled` attribute, because a disabled button can't be focused. If the focused button became disabled when the scroller reached its end, the keyboard user would lose their focus point, possibly disruptively.
+* Styling: Some authors will want to style these browser-deactivated buttons, which requires a way to select them. One option under discussion is a new general pseudo-class, such as `:softdisabled`; see [openui/open-ui#1556](https://github.com/openui/open-ui/issues/1556). Another option is a scroll-button-specific pseudo-class, such as `:scrolldisabled`.
+
+If these scroll buttons ship before such a pseudo-class, authors who want to style browser-deactivated buttons will unfortunately have to track the scroll position with script. For example, for a `horizontal-tb` scroller (LTR or RTL), this script adds or removes a class on the scroller for each end of the inline axis:
+
+```js
+const el = document.getElementById('my-scroller');
+function updateEdges() {
+  const pos = Math.abs(el.scrollLeft);
+  el.classList.toggle('at-inline-start', pos < 1);
+  el.classList.toggle('at-inline-end', pos + el.clientWidth >= el.scrollWidth - 1);
+}
+el.addEventListener('scrollend', updateEdges);
+updateEdges(); // set the initial state
+```
+
+The buttons can then be styled from the scroller's class:
+
+```css
+#my-scroller.at-inline-start ~ button[command="page-inline-start"],
+#my-scroller.at-inline-end   ~ button[command="page-inline-end"] {
+  opacity: 0.4;
+}
+```
 
 #### Screen reader announcements
 
